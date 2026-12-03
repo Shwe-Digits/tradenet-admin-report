@@ -104,6 +104,28 @@ const specFor = (testCase: Case) => {
 };
 
 describe('buildExcelPresentation', () => {
+  it('binds Border Import Licence cancellation numbers separately in the grid and Excel', () => {
+    const reportKey = 'BorderImportLicenceCancellationReport';
+    const config = reportConfigs[reportKey];
+    const filters = buildSampleAppliedFilters(config);
+    const row: Record<string, string> = {
+      oldLicenceNo: 'BIL-EXAMPLE-001',
+      licenceNo: 'BIL-CANCEL-EXAMPLE-001',
+    };
+    const expected = [
+      ['Licence No', row.oldLicenceNo],
+      ['Cancellation No', row.licenceNo],
+    ];
+
+    for (const columns of [
+      resolveReportColumns(config, filters),
+      buildExcelPresentation(config, filters, reportKey).columns,
+    ]) {
+      const numbers = columns.slice(2, 4).map(column => [column.title, row[column.dataIndex]]);
+      expect(numbers).toEqual(expected);
+    }
+  });
+
   it('covers every exportable report config', () => {
     // 167 configs minus the 3 with no Excel export at all.
     expect(exportableKeys.length).toBeGreaterThanOrEqual(164);

@@ -357,12 +357,17 @@ Extra in new (0): _None_
 
 ### BorderImportLicenceCancellationReport
 
-Title: Border Import Licence Cancellation Report
-Old source: `BorderCancelReport.rdlc`
-Old columns (13): `No.`, `Sakhan`, `Section`, `Licence No`, `Cancellation No`, `Cancellation Date`, `Company Registration No`, `Company Name`, `Company Address`, `Curency`, `Total Value`, `HSCode`, `Remark`
-New columns (13): `No`, `Sakhan`, `Section`, `Licence No`, `Cancellation No`, `Cancellation Date`, `Company Registration No`, `Company Name`, `Company Address`, `Curency`, `Total Value`, `HSCode`, `Remark`
-Need in new (0): _None_
-Extra in new (0): _None_
+The old `BorderCancelReport.rdlc` has 12 columns. The current report adds
+`hsCode` and uses `No` and `Currency` for the old `No.` and `Curency` headers.
+The report binds `Licence No` to `OldLicenceNo` and `Cancellation No` to
+`LicenceNo`, matching the old RDLC.
+
+Both forms have date, Sakhan, Import Section, and company registration filters,
+plus a read-only Company Name. The old form uses separate date fields that
+default to today. The current date range starts at the beginning of the month
+and ends today. The old Import Section lookup limits Check and Approve users
+to their sections and offers All only when multiple sections are available.
+The current lookup lists active Border Import Licence sections and offers All.
 
 ### BorderImportLicenceCompanyListReport
 
