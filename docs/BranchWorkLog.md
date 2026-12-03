@@ -3,6 +3,18 @@
 This journal records which assignment was implemented on each branch and its actual
 merge/deployment state. Add the newest assignment first.
 
+## `fix/border-import-licence-cancellation-numbers`
+
+- Implemented on 2026-12-03 from `main` at `20fe330`. The fix is `6c19d26`.
+  The branch is local and awaits publication, merge, and deployment.
+- The grid and Excel use `oldLicenceNo` for Licence No and `licenceNo` for
+  Cancellation No. The legacy RDLC and a read-only execution of the live
+  stored procedure confirmed the field mapping for three February 2024 rows.
+  The app uses the existing stored procedure.
+- The frontend build, 1,896 Excel presentation tests, and 1,609 backend Excel
+  contract tests passed. The backend run excluded the existing fixture coverage
+  failure for the two missing Turndown report fixtures.
+
 ## `feature/licence-method-report-columns`
 
 - Implemented on 2026-11-28 from `main` at `be410f3`. The implementation commit
