@@ -6,7 +6,8 @@ merge/deployment state. Add the newest assignment first.
 ## `fix/border-import-licence-cancellation-numbers`
 
 - Implemented on 2026-12-03 from `main` at `20fe330`. The fix is `6c19d26`.
-  The branch is local and awaits publication, merge, and deployment.
+  Published the fix branch and fast-forward merged it into `main`. Both remote
+  branches were verified at release commit `49cb58d`.
 - The grid and Excel use `oldLicenceNo` for Licence No and `licenceNo` for
   Cancellation No. The legacy RDLC and a read-only execution of the live
   stored procedure confirmed the field mapping for three February 2024 rows.
@@ -14,6 +15,11 @@ merge/deployment state. Add the newest assignment first.
 - The frontend build, 1,896 Excel presentation tests, and 1,609 backend Excel
   contract tests passed. The backend run excluded the existing fixture coverage
   failure for the two missing Turndown report fixtures.
+- Published the frontend on 2026-12-03. The live route and API health returned
+  HTTP 200. The public bundle `/assets/index-DTIRI6Rw.js` matched the build.
+  A browser check using a February sample row verified the numbers in the grid
+  and the Excel request. Release logs and the previous index are in
+  `.deploy/border-import-cancellation-release/`.
 
 ## `feature/licence-method-report-columns`
 
