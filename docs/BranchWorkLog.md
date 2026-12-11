@@ -3,6 +3,22 @@
 This journal records which assignment was implemented on each branch and its actual
 merge/deployment state. Add the newest assignment first.
 
+## `feature/oversea-import-licence-method-filter`
+
+- Implemented on 2026-12-11 from `main` at `4ba4a21`. The implementation commit
+  is `54329ed`. Publication, merge, and deployment are pending.
+- Added the Method of Import dropdown to the Oversea Import Licence New,
+  Pending, and Voucher reports. The dropdown uses the existing Oversea import
+  methods lookup. All keeps the full result set. A selected method filters the
+  grid, row count, existing totals, and Excel rows by the same ID.
+- The frontend build, 1,909 frontend tests, and 150 backend tests passed. Three
+  local browser checks with sample API responses verified the dropdown and
+  the method ID in the grid and Excel requests. LocalDB verified filtered
+  counts, totals, and streamed rows.
+- Apply the updated `sp_NewReport_pagination`, `sp_PendingReport_pagination`,
+  `sp_VoucherReport_pagination`, `sp_ImportLicenceListingCurrencyTotals`, and
+  `sp_ImportLicenceVoucherCurrencyTotals` procedures before deploying the app.
+
 ## `fix/border-import-licence-cancellation-numbers`
 
 - Implemented on 2026-12-03 from `main` at `20fe330`. The fix is `6c19d26`.
