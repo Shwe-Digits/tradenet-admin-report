@@ -21,7 +21,8 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_VoucherReport_pagination]
     @SortOrder nvarchar(4) = NULL,
     @PageIndex int = NULL,
     @PageSize int = NULL,
-    @IncludeTotalCount bit = 1
+    @IncludeTotalCount bit = 1,
+    @ExportImportMethodId int = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -699,6 +700,7 @@ BorderImportPermit.Id AS __k_Id
 		INNER JOIN Users ON Users.Id = ImportLicence.ApproveUserId
 		WHERE IsPayment=1
 		AND (AccountTransaction.PaymentDate>=@FromDate AND AccountTransaction.PaymentDate<=@ToDate)
+		AND (@ExportImportMethodId = 0 OR ImportLicence.ExportImportMethodId = @ExportImportMethodId)
 		AND ImportLicence.ExportImportSectionId=(CASE WHEN @ExportImportSectionId=0 then ImportLicence.ExportImportSectionId ELSE @ExportImportSectionId END)
 		AND AccountTransaction.PaymentType=(CASE WHEN @PaymentType='''' then AccountTransaction.PaymentType ELSE @PaymentType END)
 		AND ApplyType=@ApplyType AND ImportLicence.Status=''Approved''
@@ -737,6 +739,7 @@ ImportLicence.Id AS __k_Id
 		INNER JOIN Users ON Users.Id = ImportLicence.ApproveUserId
 		WHERE IsPayment=1
 		AND (AccountTransaction.PaymentDate>=@FromDate AND AccountTransaction.PaymentDate<=@ToDate)
+		AND (@ExportImportMethodId = 0 OR ImportLicence.ExportImportMethodId = @ExportImportMethodId)
 		AND ImportLicence.ExportImportSectionId=(CASE WHEN @ExportImportSectionId=0 then ImportLicence.ExportImportSectionId ELSE @ExportImportSectionId END)
 		AND AccountTransaction.PaymentType=(CASE WHEN @PaymentType='''' then AccountTransaction.PaymentType ELSE @PaymentType END)
 		AND ApplyType=@ApplyType AND ImportLicence.Status=''Approved''
@@ -758,5 +761,5 @@ ImportLicence.Id AS __k_Id
     OPTION (RECOMPILE);';
     END
 
-    EXEC sp_executesql @sql, N'@FormType nvarchar(50), @FromDate datetime, @ToDate datetime, @ExportImportSectionId int, @PaymentType nvarchar(50), @ApplyType nvarchar(20), @CompanyRegistrationNo nvarchar(50), @SakhanId int, @off bigint, @ps bigint, @ComputedTotal int', @FormType=@FormType, @FromDate=@FromDate, @ToDate=@ToDate, @ExportImportSectionId=@ExportImportSectionId, @PaymentType=@PaymentType, @ApplyType=@ApplyType, @CompanyRegistrationNo=@CompanyRegistrationNo, @SakhanId=@SakhanId, @off=@off, @ps=@ps, @ComputedTotal=@ComputedTotal;
+    EXEC sp_executesql @sql, N'@FormType nvarchar(50), @FromDate datetime, @ToDate datetime, @ExportImportSectionId int, @PaymentType nvarchar(50), @ApplyType nvarchar(20), @CompanyRegistrationNo nvarchar(50), @SakhanId int, @off bigint, @ps bigint, @ComputedTotal int, @ExportImportMethodId int', @FormType=@FormType, @FromDate=@FromDate, @ToDate=@ToDate, @ExportImportSectionId=@ExportImportSectionId, @PaymentType=@PaymentType, @ApplyType=@ApplyType, @CompanyRegistrationNo=@CompanyRegistrationNo, @SakhanId=@SakhanId, @off=@off, @ps=@ps, @ComputedTotal=@ComputedTotal, @ExportImportMethodId=@ExportImportMethodId;
 END

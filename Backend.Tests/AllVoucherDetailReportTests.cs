@@ -59,7 +59,7 @@ public sealed class VoucherDetailDatabase : IAsyncLifetime
             INSERT dbo.IndividualTrading (Id,TINNo,Name) VALUES ('individual','TIN001',N'Individual Trader');
             INSERT dbo.Users VALUES (1,N'Approver');
             INSERT dbo.ExportImportSection VALUES (1,'2','Section 2'),(2,'3','Section 3');
-            INSERT dbo.ExportImportMethod VALUES (1,N'Import example'),(2,N'Export example');
+            INSERT dbo.ExportImportMethod VALUES (1,N'Import example'),(2,N'Export example'),(3,N'Alternative import');
             INSERT dbo.Sakhan VALUES (1,'MWD','Myawaddy'),(2,'MS','Muse');
             INSERT dbo.Currency VALUES (1,'USD'),(2,'CNY');
             INSERT dbo.AccountTitle VALUES (1,N'လိုင်စင်ကြေး'),(2,N'Service fee'),(3,N'Other fee');
@@ -104,7 +104,7 @@ public sealed class VoucherDetailDatabase : IAsyncLifetime
             var methodId = form.Contains("Import") ? 1 : 2;
             var methodSchema = $"""
                 ALTER TABLE dbo.{table} ADD ExportImportMethodId int NULL,IssuedDate datetime,LastDate datetime,
-                    Remark nvarchar(max),auto nvarchar(50),quota nvarchar(50);
+                    Remark nvarchar(max),auto nvarchar(50),quota nvarchar(50),AmendRemarkId int NULL;
                 ALTER TABLE dbo.{table}Item ADD HSCodeId int,HSCode nvarchar(20),Description nvarchar(200);
                 """;
             await db.Database.ExecuteSqlRawAsync(methodSchema);
@@ -124,11 +124,22 @@ public sealed class VoucherDetailDatabase : IAsyncLifetime
                 await db.Database.ExecuteSqlRawAsync(pendingRows);
             }
         }
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT dbo.ImportLicence (Id,ApplicationNo,ApplicationDate,ApproveUserId,ExportImportSectionId,
+                ApplyType,ImportLicenceNo,CreatedDate,PaThaKaId,Status,ExportImportMethodId)
+            VALUES ('ImportLicence-alt','ImportLicence-002','2026-10-31',1,1,
+                'New','LIC002','2026-11-01','company','Approved',3);
+            INSERT dbo.ImportLicenceItem (Id,UniqueId,ImportLicenceId,Amount,CurrencyId)
+            VALUES ('ImportLicence-alt-a',1,'ImportLicence-alt',40,1);
+            INSERT dbo.AccountTransaction VALUES
+                ('ImportLicence-alt-tx','ImportLicence-alt','Import Licence',7000,'V003','2026-11-02','2026-11-02T11:00:00',1,'Cash');
+            """);
         await db.Database.ExecuteSqlRawAsync("CREATE INDEX IX_BorderImportLicenceItem_VoucherReport ON dbo.BorderImportLicenceItem(BorderImportLicenceId)");
         foreach (var file in new[] {
             "Views/vw_ImportPermitItemTotalByCurrency.sql", "Views/vw_ExportPermitItemTotalByCurrency.sql",
             "Views/vw_ImportLicenceItemTotalByCurrency.sql", "sp_NewReport_pagination.sql",
-            "sp_PendingReport_pagination.sql", "sp_VoucherReport_pagination.sql", "sp_VoucherDetailReport_pagination.sql"
+            "sp_PendingReport_pagination.sql", "sp_VoucherReport_pagination.sql", "sp_VoucherDetailReport_pagination.sql",
+            "sp_ImportLicenceListingCurrencyTotals.sql", "sp_ImportLicenceVoucherCurrencyTotals.sql"
         })
         {
             var sql = File.ReadAllText(Path.Combine(Root,"StoredProcedureMigrations",file));
@@ -172,6 +183,51 @@ public sealed class AllVoucherDetailReportTests : IClassFixture<VoucherDetailDat
     }
     private static object? Value(object row,string name) => row.GetType().GetProperty(name)!.GetValue(row);
     private static List<object> Rows(object page) => ((IEnumerable)Value(page,"Data")!).Cast<object>().ToList();
+
+    [Theory]
+    [InlineData(typeof(ImportLicenceNewReportNewReportController), 3, "Alternative import", 2)]
+    [InlineData(typeof(ImportLicencePendingReportController), 1, "Import example", 2)]
+    [InlineData(typeof(ImportLicenceVoucherReportController), 3, "Alternative import", 3)]
+    public async Task Oversea_import_method_filters_grid_counts_and_excel_rows(
+        Type controllerType, int methodId, string methodName, int unfilteredCount)
+    {
+        await using var db = _fixture.CreateDb();
+        var controller = ReportTestHelper.CreateController(controllerType, db);
+        var request = (ReportQueryRequest)ReportTestHelper.CreateRequest(controllerType);
+        request.PageSize = 1;
+        request.IncludeTotalCount = true;
+        var requestType = request.GetType();
+        requestType.GetProperty("FromDate")!.SetValue(request, new DateTime(2026, 11, 1));
+        requestType.GetProperty("ToDate")!.SetValue(request, new DateTime(2026, 11, 3));
+        requestType.GetProperty("ApplyType")?.SetValue(request, "New");
+        var method = requestType.GetProperty("ExportImportMethodId")!;
+
+        Assert.Equal(unfilteredCount, Value(await Post(controller, request), "TotalCount"));
+
+        method.SetValue(request, methodId);
+        var page = await Post(controller, request);
+        Assert.Equal(1, Value(page, "TotalCount"));
+        Assert.Equal(methodName, Value(Assert.Single(Rows(page)), "TradeMethod"));
+
+        var sink = new CaptureSink();
+        await ((IStreamingExcelReport)controller).WriteRowsAsync(request, sink, 10, CancellationToken.None);
+        Assert.Equal(methodName, Value(Assert.Single(sink.Rows), "TradeMethod"));
+
+        if (controllerType != typeof(ImportLicencePendingReportController))
+        {
+            var totals = Assert.IsType<ReportCurrencyTotalsSummary>(Value(page, "CurrencyTotals"));
+            Assert.Equal(1, totals.GrandTotalLicences);
+            Assert.Equal(40m, Assert.Single(totals.Currencies).TotalValue);
+        }
+        if (controllerType == typeof(ImportLicenceVoucherReportController))
+        {
+            var totals = Assert.IsAssignableFrom<IReadOnlyDictionary<string, decimal>>(Value(page, "ColumnTotals"));
+            Assert.Equal(7000m, totals["amount"]);
+        }
+
+        method.SetValue(request, 9999);
+        Assert.Empty(Rows(await Post(controller, request)));
+    }
 
     [Theory]
     [InlineData("Import Licence", "Import example")]

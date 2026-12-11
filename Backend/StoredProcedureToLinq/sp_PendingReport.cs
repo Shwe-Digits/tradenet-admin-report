@@ -14,6 +14,7 @@ public sealed class sp_PendingReportRequest
     public DateTime ToDate { get; set; }
     public string FormType { get; set; } = string.Empty;
     public int ExportImportSectionId { get; set; }
+    public int ExportImportMethodId { get; set; }
 }
 
 public sealed class sp_PendingReportResult
@@ -125,6 +126,7 @@ public static class sp_PendingReport
             new SqlParameter("@ToDate", request.ToDate),
             new SqlParameter("@FormType", request.FormType ?? string.Empty),
             new SqlParameter("@ExportImportSectionId", request.ExportImportSectionId),
+            new SqlParameter("@ExportImportMethodId", request.ExportImportMethodId),
             new SqlParameter("@SortColumn", (object?)sortColumn ?? DBNull.Value),
             new SqlParameter("@SortOrder", (object?)sortOrder ?? DBNull.Value),
             new SqlParameter("@PageIndex", (object?)pageIndex ?? DBNull.Value),
@@ -134,7 +136,7 @@ public static class sp_PendingReport
 
         const string sql =
             "EXEC dbo.sp_PendingReport_pagination @FromDate, @ToDate, @FormType, @ExportImportSectionId, " +
-            "@SortColumn, @SortOrder, @PageIndex, @PageSize, @IncludeTotalCount";
+            "@SortColumn, @SortOrder, @PageIndex, @PageSize, @IncludeTotalCount, @ExportImportMethodId";
 
         return db.Database.SqlQueryRaw<sp_LicencePendingReportRow>(sql, parameters);
     }
@@ -215,6 +217,7 @@ public static class sp_PendingReport
                 && (licence.Status == Pending || licence.Status == Reject)
                 && licence.ApplicationDate >= request.FromDate
                 && licence.ApplicationDate <= request.ToDate
+                && (request.ExportImportMethodId == 0 || licence.ExportImportMethodId == request.ExportImportMethodId)
                 && (request.ExportImportSectionId == 0 || licence.ExportImportSectionId == request.ExportImportSectionId)
              select new sp_PendingReportResult
              {

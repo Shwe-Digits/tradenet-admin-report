@@ -75,7 +75,8 @@ namespace Backend.Controllers.Report
                 result.CurrencyTotals = await ImportLicenceListingCurrencyTotals.ExecuteAsync(
                     _context, "New", procedureRequest!.FromDate, procedureRequest.ToDate,
                     procedureRequest.ExportImportSectionId, procedureRequest.CompanyRegistrationNo,
-                    amendRemarkId: 0, auto: procedureRequest.Auto, quota: procedureRequest.Quota);
+                    amendRemarkId: 0, auto: procedureRequest.Auto, quota: procedureRequest.Quota,
+                    exportImportMethodId: procedureRequest.ExportImportMethodId);
             }
 
             return Ok(result);
@@ -160,6 +161,7 @@ namespace Backend.Controllers.Report
                 FromDate = request.FromDate,
                 ToDate = request.ToDate,
                 ExportImportSectionId = request.ExportImportSectionId,
+                ExportImportMethodId = request.ExportImportMethodId,
                 CompanyRegistrationNo = request.CompanyRegistrationNo?.Trim() ?? string.Empty,
                 SakhanId = request.SakhanId,
                 Auto = request.Auto?.Trim() ?? string.Empty,
@@ -176,6 +178,7 @@ namespace Backend.Controllers.Report
         public DateTime FromDate { get; set; }
         public DateTime ToDate { get; set; }
         public int ExportImportSectionId { get; set; }
+        public int ExportImportMethodId { get; set; }
         public string? CompanyRegistrationNo { get; set; }
         public int SakhanId { get; set; }
         public string? Auto { get; set; }

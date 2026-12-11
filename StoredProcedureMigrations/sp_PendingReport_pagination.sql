@@ -7,7 +7,8 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_PendingReport_pagination]
     @SortOrder nvarchar(4) = NULL,
     @PageIndex int = NULL,
     @PageSize int = NULL,
-    @IncludeTotalCount bit = 1
+    @IncludeTotalCount bit = 1,
+    @ExportImportMethodId int = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -93,6 +94,7 @@ BorderImportLicence.Id AS __k_Id
 		INNER JOIN ExportImportSection section ON ImportLicence.ExportImportSectionId = section.Id
 		WHERE (ImportLicence.Status=''Pending'' or ImportLicence.Status=''Reject'')
 		AND (ImportLicence.ApplicationDate>=@FromDate AND ImportLicence.ApplicationDate<=@ToDate)
+		AND (@ExportImportMethodId = 0 OR ImportLicence.ExportImportMethodId = @ExportImportMethodId)
 		AND ImportLicence.ExportImportSectionId=(CASE WHEN @ExportImportSectionId=0 then ImportLicence.ExportImportSectionId ELSE @ExportImportSectionId END) OPTION (RECOMPILE); '
         ELSE N'DECLARE @__total int = NULL; ' END;
 
@@ -123,11 +125,12 @@ ImportLicence.Id AS __k_Id
 		INNER JOIN ExportImportSection section ON ImportLicence.ExportImportSectionId = section.Id
 		WHERE (ImportLicence.Status=''Pending'' or ImportLicence.Status=''Reject'')
 		AND (ImportLicence.ApplicationDate>=@FromDate AND ImportLicence.ApplicationDate<=@ToDate)
+		AND (@ExportImportMethodId = 0 OR ImportLicence.ExportImportMethodId = @ExportImportMethodId)
 		AND ImportLicence.ExportImportSectionId=(CASE WHEN @ExportImportSectionId=0 then ImportLicence.ExportImportSectionId ELSE @ExportImportSectionId END)
         ORDER BY ' + @ob + N' OFFSET @off ROWS FETCH NEXT @ps ROWS ONLY
     ) pg
     ORDER BY ' + @ob + N'
     OPTION (RECOMPILE);';
 
-    EXEC sp_executesql @sql, N'@FromDate datetime, @ToDate datetime, @FormType nvarchar(50), @ExportImportSectionId int, @off bigint, @ps bigint', @FromDate=@FromDate, @ToDate=@ToDate, @FormType=@FormType, @ExportImportSectionId=@ExportImportSectionId, @off=@off, @ps=@ps;
+    EXEC sp_executesql @sql, N'@FromDate datetime, @ToDate datetime, @FormType nvarchar(50), @ExportImportSectionId int, @off bigint, @ps bigint, @ExportImportMethodId int', @FromDate=@FromDate, @ToDate=@ToDate, @FormType=@FormType, @ExportImportSectionId=@ExportImportSectionId, @off=@off, @ps=@ps, @ExportImportMethodId=@ExportImportMethodId;
 END

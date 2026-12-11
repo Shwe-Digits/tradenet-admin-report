@@ -26,7 +26,7 @@ public sealed class ImportLicenceVoucherDetailTests : IAsyncLifetime
             CREATE TABLE ImportLicence (Id varchar(36) PRIMARY KEY, ApplicationNo nvarchar(50), ApplicationDate datetime,
                 ApproveUserId int, ExportImportSectionId int, ApplyType nvarchar(20), OldImportLicenceNo nvarchar(50),
                 ImportLicenceNo nvarchar(50), CreatedDate datetime, PaThaKaId varchar(36), Status nvarchar(20),
-                CommodityType nvarchar(100), ExchangeRate decimal(18,4), TotalCIF float);
+                CommodityType nvarchar(100), ExchangeRate decimal(18,4), TotalCIF float, ExportImportMethodId int NULL);
             CREATE TABLE AccountTransaction (Id varchar(36) PRIMARY KEY, TransactionId varchar(36),
                 TransactionFormType nvarchar(50), IsPayment bit, PaymentDate datetime, VoucherDate datetime,
                 VoucherNo nvarchar(50), PaymentType nvarchar(20), TotalAmount float);
@@ -43,7 +43,7 @@ public sealed class ImportLicenceVoucherDetailTests : IAsyncLifetime
             INSERT PaThaKa VALUES ('company','12345','Example Company');
             INSERT Currency VALUES (1,'USD');
             INSERT ImportLicence VALUES ('licence','IL001','2026-10-31',1,1,'New','','LIC001','2026-11-01',
-                'company','Approved','Goods',2100,25);
+                'company','Approved','Goods',2100,25,NULL);
             -- Multiple goods must not multiply fee detail rows.
             INSERT ImportLicenceItem VALUES ('item1','licence',10,1),('item2','licence',15,1);
             INSERT AccountTitle VALUES (1,N'လိုင်စင်ကြေး','A'),(2,N'Service fee','B'),(3,N'Other fee','C');

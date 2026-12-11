@@ -4,7 +4,8 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_ImportLicenceVoucherCurrencyTotals]
     @ExportImportSectionId int = 0,
     @PaymentType nvarchar(20) = N'',
     @ApplyType nvarchar(20) = N'',
-    @CompanyRegistrationNo nvarchar(50) = N''
+    @CompanyRegistrationNo nvarchar(50) = N'',
+    @ExportImportMethodId int = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -42,6 +43,7 @@ BEGIN
         WHERE AccountTransaction.IsPayment = 1
             AND AccountTransaction.TransactionFormType = N'Import Licence'
             AND (AccountTransaction.PaymentDate >= @FromDate AND AccountTransaction.PaymentDate <= @ToDate)
+            AND (@ExportImportMethodId = 0 OR ImportLicence.ExportImportMethodId = @ExportImportMethodId)
             AND ImportLicence.ExportImportSectionId = (CASE WHEN @ExportImportSectionId = 0 THEN ImportLicence.ExportImportSectionId ELSE @ExportImportSectionId END)
             AND AccountTransaction.PaymentType = (CASE WHEN @PaymentType = '' THEN AccountTransaction.PaymentType ELSE @PaymentType END)
             AND ImportLicence.ApplyType = @ApplyType AND ImportLicence.Status = 'Approved'

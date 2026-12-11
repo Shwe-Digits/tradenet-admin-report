@@ -8,7 +8,8 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_ImportLicenceListingCurrencyTotals]
     @auto nvarchar(50) = N'',
     @quota nvarchar(50) = N'',
     @FormType nvarchar(50) = N'',
-    @SakhanId int = 0
+    @SakhanId int = 0,
+    @ExportImportMethodId int = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -190,6 +191,7 @@ BEGIN
                 INNER JOIN ExportImportSection section ON ImportLicence.ExportImportSectionId = section.Id
             WHERE ApplyType = 'New' AND ImportLicence.Status = 'Approved'
                 AND (ImportLicence.CreatedDate >= @FromDate AND ImportLicence.CreatedDate <= @ToDate)
+                AND (@ExportImportMethodId = 0 OR ImportLicence.ExportImportMethodId = @ExportImportMethodId)
                 AND ImportLicence.ExportImportSectionId = (CASE WHEN @ExportImportSectionId = 0 THEN ImportLicence.ExportImportSectionId ELSE @ExportImportSectionId END)
                 AND PaThaKa.CompanyRegistrationNo = (CASE WHEN @CompanyRegistrationNo = '' THEN PaThaKa.CompanyRegistrationNo ELSE @CompanyRegistrationNo END)
                 AND (@auto = '' OR ImportLicence.auto = @auto)

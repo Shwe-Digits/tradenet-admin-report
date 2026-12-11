@@ -16,6 +16,29 @@ const titles: Record<string, string> = {
 };
 
 describe('Licence trade method columns', () => {
+  it('offers the Oversea import method filter on the three requested reports', () => {
+    for (const report of ['NewReportNewReport', 'PendingReport', 'VoucherReport']) {
+      const { filters } = reportConfigs[`ImportLicence${report}`];
+      expect(filters.filter(filter => filter.name === 'ExportImportMethodId')).toEqual([
+        {
+          name: 'ExportImportMethodId',
+          label: 'Method of Import',
+          type: 'number',
+          defaultValue: 0,
+          lookupName: 'importLicenceMethods',
+        },
+      ]);
+    }
+
+    for (const key of [
+      'ImportLicenceVoucherDetailReport', 'BorderImportLicenceNewReportNewReport',
+      'BorderImportLicencePendingReport', 'BorderImportLicenceVoucherReport',
+      'ExportLicenceNewReportNewReport', 'ExportLicenceVoucherReport', 'ImportPermitPendingReport',
+    ]) {
+      expect(reportConfigs[key].filters.some(filter => filter.name === 'ExportImportMethodId'), key).toBe(false);
+    }
+  });
+
   it('adds one method column to each requested report after Licence Date', () => {
     const withMethod = Object.keys(reportConfigs).filter(key =>
       reportConfigs[key].columns.some(column => column.key === 'TradeMethod')

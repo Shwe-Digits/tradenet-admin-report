@@ -9,7 +9,9 @@ describe.each(families)('%s Pending Report', family => {
     const name = `${family}PendingReport`;
     const config = reportConfigs[name];
     expect(config).toBeDefined();
-    expect(config.columns).toEqual(reportConfigs.ImportLicencePendingReport.columns);
+    expect(config.columns).toEqual(
+      reportConfigs.ImportLicencePendingReport.columns.filter(column => column.key !== 'TradeMethod')
+    );
     expect(config.showRowNumber).toBe(true);
     expect(config.initialSortColumn).toBe('Status');
     expect(config.filters.map(filter => filter.name)).toEqual(['dateRange', 'ExportImportSectionId']);

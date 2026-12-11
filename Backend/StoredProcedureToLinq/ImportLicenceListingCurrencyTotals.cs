@@ -44,7 +44,8 @@ public static class ImportLicenceListingCurrencyTotals
         string? auto = null,
         string? quota = null,
         string? formType = null,
-        int sakhanId = 0)
+        int sakhanId = 0,
+        int exportImportMethodId = 0)
     {
         ArgumentNullException.ThrowIfNull(db);
 
@@ -80,6 +81,12 @@ public static class ImportLicenceListingCurrencyTotals
             sql += ", @FormType, @SakhanId";
         }
 
+        if (exportImportMethodId != 0)
+        {
+            parameters.Add(new SqlParameter("@ExportImportMethodId", exportImportMethodId));
+            sql += ", @ExportImportMethodId = @ExportImportMethodId";
+        }
+
         return RunAsync(db, sql, parameters.ToArray());
     }
 
@@ -91,7 +98,8 @@ public static class ImportLicenceListingCurrencyTotals
         int exportImportSectionId,
         string? paymentType,
         string? applyType,
-        string? companyRegistrationNo)
+        string? companyRegistrationNo,
+        int exportImportMethodId = 0)
     {
         ArgumentNullException.ThrowIfNull(db);
 
@@ -103,11 +111,12 @@ public static class ImportLicenceListingCurrencyTotals
             new SqlParameter("@PaymentType", paymentType ?? string.Empty),
             new SqlParameter("@ApplyType", applyType ?? string.Empty),
             new SqlParameter("@CompanyRegistrationNo", companyRegistrationNo ?? string.Empty),
+            new SqlParameter("@ExportImportMethodId", exportImportMethodId),
         };
 
         const string sql =
             "EXEC dbo.sp_ImportLicenceVoucherCurrencyTotals @FromDate, @ToDate, " +
-            "@ExportImportSectionId, @PaymentType, @ApplyType, @CompanyRegistrationNo";
+            "@ExportImportSectionId, @PaymentType, @ApplyType, @CompanyRegistrationNo, @ExportImportMethodId";
 
         return RunAsync(db, sql, parameters);
     }

@@ -503,6 +503,7 @@ const importLicenceNewFilters: ReportFilterConfig[] = [
   importLicenceDateRangeFilter,
   importLicenceFormTypeFilter,
   importLicenceSectionFilter,
+  importLicenceMethodFilter,
   importLicenceCompanyRegistrationNoFilter,
   importLicenceCompanyNameFilter,
   importLicenceAutoFilter,
@@ -513,6 +514,7 @@ const importLicencePendingFilters: ReportFilterConfig[] = [
   importLicenceDateRangeFilter,
   importLicenceFormTypeFilter,
   importLicenceSectionFilter,
+  importLicenceMethodFilter,
 ];
 
 const importLicenceVoucherFilters: ReportFilterConfig[] = [
@@ -11108,7 +11110,7 @@ export const reportConfigs: Record<string, ReportPageConfig> = {
     excelFileName: 'ImportLicenceVoucherReport.xlsx',
     initialSortColumn: 'ApplicationNo',
     showRowNumber: true,
-    filters: importLicenceVoucherFilters,
+    filters: [...importLicenceVoucherFilters, importLicenceMethodFilter],
     reportSubtitle: importLicenceRangeSubtitle('Import Licence Voucher List'),
     resolveColumns: resolveImportLicenceVoucherColumns,
     columns: [
@@ -14545,7 +14547,7 @@ export const reportConfigs: Record<string, ReportPageConfig> = {
   ...turndownReportConfigs,
 };
 
-// Fee details retain the voucher report's filters, columns and Apply Type headers.
+// Fee details use the shared voucher filters, columns and Apply Type headers.
 // The amount column comes from AccountTransactionDetail, not the voucher total.
 reportConfigs.ImportLicenceVoucherDetailReport = {
   ...reportConfigs.ImportLicenceVoucherReport,
@@ -14554,6 +14556,7 @@ reportConfigs.ImportLicenceVoucherDetailReport = {
   apiRoute: 'ImportLicenceVoucherDetailReport',
   excelRoute: 'ImportLicenceVoucherDetailReport/Excel',
   excelFileName: 'ImportLicenceVoucherDetailReport.xlsx',
+  filters: importLicenceVoucherFilters,
   reportSubtitle: importLicenceRangeSubtitle('Import Licence Voucher Detail List'),
   columns: reportConfigs.ImportLicenceVoucherReport.columns.flatMap(column =>
     column.key === 'Amount'

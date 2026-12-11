@@ -11,7 +11,8 @@
     @PageIndex int = NULL,
     @PageSize int = NULL,
     @IncludeTotalCount bit = 1,
-    @quota nvarchar(50) = N''
+    @quota nvarchar(50) = N'',
+    @ExportImportMethodId int = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -609,6 +610,7 @@ BorderImportPermit.Id AS __k_Id
 		INNER JOIN ExportImportSection section ON ImportLicence.ExportImportSectionId = section.Id
 		WHERE ApplyType=''New'' AND ImportLicence.Status=''Approved''
 		AND (ImportLicence.CreatedDate>=@FromDate AND ImportLicence.CreatedDate<=@ToDate)
+		AND (@ExportImportMethodId = 0 OR ImportLicence.ExportImportMethodId = @ExportImportMethodId)
 		AND ImportLicence.ExportImportSectionId=(CASE WHEN @ExportImportSectionId=0 then ImportLicence.ExportImportSectionId ELSE @ExportImportSectionId END)
 		AND PaThaKa.CompanyRegistrationNo=(CASE WHEN @CompanyRegistrationNo='''' then PaThaKa.CompanyRegistrationNo ELSE @CompanyRegistrationNo END)
 		AND (@auto='''' OR ImportLicence.auto=@auto)
@@ -652,6 +654,7 @@ ImportLicence.Id AS __k_Id
 		INNER JOIN ExportImportSection section ON ImportLicence.ExportImportSectionId = section.Id
 		WHERE ApplyType=''New'' AND ImportLicence.Status=''Approved''
 		AND (ImportLicence.CreatedDate>=@FromDate AND ImportLicence.CreatedDate<=@ToDate)
+		AND (@ExportImportMethodId = 0 OR ImportLicence.ExportImportMethodId = @ExportImportMethodId)
 		AND ImportLicence.ExportImportSectionId=(CASE WHEN @ExportImportSectionId=0 then ImportLicence.ExportImportSectionId ELSE @ExportImportSectionId END)
 		AND PaThaKa.CompanyRegistrationNo=(CASE WHEN @CompanyRegistrationNo='''' then PaThaKa.CompanyRegistrationNo ELSE @CompanyRegistrationNo END)
 		AND (@auto='''' OR ImportLicence.auto=@auto)
@@ -662,5 +665,5 @@ ImportLicence.Id AS __k_Id
     OPTION (RECOMPILE);';
     END
 
-    EXEC sp_executesql @sql, N'@FormType nvarchar(50), @FromDate datetime, @ToDate datetime, @ExportImportSectionId int, @CompanyRegistrationNo nvarchar(50), @SakhanId int, @auto nvarchar(50), @quota nvarchar(50), @off bigint, @ps bigint', @FormType=@FormType, @FromDate=@FromDate, @ToDate=@ToDate, @ExportImportSectionId=@ExportImportSectionId, @CompanyRegistrationNo=@CompanyRegistrationNo, @SakhanId=@SakhanId, @auto=@auto, @quota=@quota, @off=@off, @ps=@ps;
+    EXEC sp_executesql @sql, N'@FormType nvarchar(50), @FromDate datetime, @ToDate datetime, @ExportImportSectionId int, @CompanyRegistrationNo nvarchar(50), @SakhanId int, @auto nvarchar(50), @quota nvarchar(50), @off bigint, @ps bigint, @ExportImportMethodId int', @FormType=@FormType, @FromDate=@FromDate, @ToDate=@ToDate, @ExportImportSectionId=@ExportImportSectionId, @CompanyRegistrationNo=@CompanyRegistrationNo, @SakhanId=@SakhanId, @auto=@auto, @quota=@quota, @off=@off, @ps=@ps, @ExportImportMethodId=@ExportImportMethodId;
 END

@@ -10,6 +10,7 @@ describe('Import Licence report configs', () => {
       'dateRange',
       'FormType',
       'ExportImportSectionId',
+      'ExportImportMethodId',
       'CompanyRegistrationNo',
       'CompanyName',
       'Auto',

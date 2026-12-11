@@ -16,6 +16,7 @@ public sealed class sp_VoucherReportRequest
     public DateTime FromDate { get; set; }
     public DateTime ToDate { get; set; }
     public int ExportImportSectionId { get; set; }
+    public int ExportImportMethodId { get; set; }
     public string PaymentType { get; set; } = string.Empty;
     public string ApplyType { get; set; } = string.Empty;
     public string CompanyRegistrationNo { get; set; } = string.Empty;
@@ -159,6 +160,7 @@ public static class sp_VoucherReport
             new SqlParameter("@FromDate", request.FromDate),
             new SqlParameter("@ToDate", request.ToDate),
             new SqlParameter("@ExportImportSectionId", request.ExportImportSectionId),
+            new SqlParameter("@ExportImportMethodId", request.ExportImportMethodId),
             new SqlParameter("@PaymentType", request.PaymentType ?? string.Empty),
             new SqlParameter("@ApplyType", request.ApplyType ?? string.Empty),
             new SqlParameter("@CompanyRegistrationNo", request.CompanyRegistrationNo ?? string.Empty),
@@ -172,7 +174,7 @@ public static class sp_VoucherReport
 
         const string sql =
             "EXEC dbo.sp_VoucherReport_pagination @FormType, @FromDate, @ToDate, @ExportImportSectionId, " +
-            "@PaymentType, @ApplyType, @CompanyRegistrationNo, @SakhanId, @SortColumn, @SortOrder, @PageIndex, @PageSize, @IncludeTotalCount";
+            "@PaymentType, @ApplyType, @CompanyRegistrationNo, @SakhanId, @SortColumn, @SortOrder, @PageIndex, @PageSize, @IncludeTotalCount, @ExportImportMethodId";
 
         return db.Database.SqlQueryRaw<sp_VoucherReportRow>(sql, parameters);
     }
@@ -411,6 +413,7 @@ public static class sp_VoucherReport
             where account.IsPayment
                 && account.PaymentDate >= request.FromDate
                 && account.PaymentDate <= request.ToDate
+                && (request.ExportImportMethodId == 0 || licence.ExportImportMethodId == request.ExportImportMethodId)
                 && (request.ExportImportSectionId == 0 || licence.ExportImportSectionId == request.ExportImportSectionId)
                 && (request.PaymentType == string.Empty || account.PaymentType == request.PaymentType)
                 && licence.ApplyType == request.ApplyType

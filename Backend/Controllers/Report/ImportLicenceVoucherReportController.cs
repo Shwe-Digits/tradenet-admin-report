@@ -88,7 +88,7 @@ namespace Backend.Controllers.Report
                 result.CurrencyTotals = await ImportLicenceListingCurrencyTotals.ExecuteVoucherAsync(
                     _context, procedureRequest!.FromDate, procedureRequest.ToDate,
                     procedureRequest.ExportImportSectionId, procedureRequest.PaymentType,
-                    procedureRequest.ApplyType, procedureRequest.CompanyRegistrationNo);
+                    procedureRequest.ApplyType, procedureRequest.CompanyRegistrationNo, procedureRequest.ExportImportMethodId);
             }
 
             return Ok(result);
@@ -170,6 +170,7 @@ namespace Backend.Controllers.Report
                 FromDate = request.FromDate,
                 ToDate = request.ToDate,
                 ExportImportSectionId = request.ExportImportSectionId,
+                ExportImportMethodId = request.ExportImportMethodId,
                 PaymentType = request.PaymentType,
                 ApplyType = request.ApplyType,
                 CompanyRegistrationNo = request.CompanyRegistrationNo,
@@ -186,6 +187,7 @@ namespace Backend.Controllers.Report
         public DateTime FromDate { get; set; }
         public DateTime ToDate { get; set; }
         public int ExportImportSectionId { get; set; }
+        public int ExportImportMethodId { get; set; }
         public string PaymentType { get; set; } = string.Empty;
         public string ApplyType { get; set; } = string.Empty;
         public string CompanyRegistrationNo { get; set; } = string.Empty;

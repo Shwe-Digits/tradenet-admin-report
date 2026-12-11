@@ -14,6 +14,7 @@ public sealed class sp_NewReportRequest
     public DateTime FromDate { get; set; }
     public DateTime ToDate { get; set; }
     public int ExportImportSectionId { get; set; }
+    public int ExportImportMethodId { get; set; }
     public string CompanyRegistrationNo { get; set; } = string.Empty;
     public int SakhanId { get; set; }
     public string Auto { get; set; } = string.Empty;
@@ -160,6 +161,7 @@ public static class sp_NewReport
             new SqlParameter("@FromDate", request.FromDate),
             new SqlParameter("@ToDate", request.ToDate),
             new SqlParameter("@ExportImportSectionId", request.ExportImportSectionId),
+            new SqlParameter("@ExportImportMethodId", request.ExportImportMethodId),
             new SqlParameter("@CompanyRegistrationNo", request.CompanyRegistrationNo ?? string.Empty),
             new SqlParameter("@SakhanId", request.SakhanId),
             new SqlParameter("@auto", request.Auto ?? string.Empty),
@@ -173,7 +175,7 @@ public static class sp_NewReport
 
         const string sql =
             "EXEC dbo.sp_NewReport_pagination @FormType, @FromDate, @ToDate, @ExportImportSectionId, " +
-            "@CompanyRegistrationNo, @SakhanId, @auto, @SortColumn, @SortOrder, @PageIndex, @PageSize, @IncludeTotalCount, @quota";
+            "@CompanyRegistrationNo, @SakhanId, @auto, @SortColumn, @SortOrder, @PageIndex, @PageSize, @IncludeTotalCount, @quota, @ExportImportMethodId";
 
         return db.Database.SqlQueryRaw<sp_NewReportRow>(sql, parameters);
     }
@@ -320,6 +322,7 @@ public static class sp_NewReport
                 && licence.Status == Approved
                 && licence.CreatedDate >= request.FromDate
                 && licence.CreatedDate <= request.ToDate
+                && (request.ExportImportMethodId == 0 || licence.ExportImportMethodId == request.ExportImportMethodId)
                 && (request.ExportImportSectionId == 0 || licence.ExportImportSectionId == request.ExportImportSectionId)
                 && (request.CompanyRegistrationNo == string.Empty || paThaKa.CompanyRegistrationNo == request.CompanyRegistrationNo)
                 && (request.Auto == string.Empty || licence.Auto == request.Auto)

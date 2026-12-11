@@ -146,6 +146,7 @@ namespace Backend.Controllers.Report
                 ToDate = request.ToDate,
                 FormType = "Import Licence",
                 ExportImportSectionId = request.ExportImportSectionId,
+                ExportImportMethodId = request.ExportImportMethodId,
             };
 
             return true;
@@ -158,6 +159,7 @@ namespace Backend.Controllers.Report
         public DateTime ToDate { get; set; }
         public string FormType { get; set; } = string.Empty;
         public int ExportImportSectionId { get; set; }
+        public int ExportImportMethodId { get; set; }
     }
 }
 
