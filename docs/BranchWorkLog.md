@@ -6,7 +6,8 @@ merge/deployment state. Add the newest assignment first.
 ## `feature/oversea-import-licence-method-filter`
 
 - Implemented on 2026-12-11 from `main` at `4ba4a21`. The implementation commit
-  is `54329ed`. Publication, merge, and deployment are pending.
+  is `54329ed`. The feature branch was published and fast-forward merged into
+  `main`. Both remote branches were verified at release commit `78daf50`.
 - Added the Method of Import dropdown to the Oversea Import Licence New,
   Pending, and Voucher reports. The dropdown uses the existing Oversea import
   methods lookup. All keeps the full result set. A selected method filters the
@@ -15,9 +16,22 @@ merge/deployment state. Add the newest assignment first.
   local browser checks with sample API responses verified the dropdown and
   the method ID in the grid and Excel requests. LocalDB verified filtered
   counts, totals, and streamed rows.
-- Apply the updated `sp_NewReport_pagination`, `sp_PendingReport_pagination`,
+- Installed the updated `sp_NewReport_pagination`, `sp_PendingReport_pagination`,
   `sp_VoucherReport_pagination`, `sp_ImportLicenceListingCurrencyTotals`, and
-  `sp_ImportLicenceVoucherCurrencyTotals` procedures before deploying the app.
+  `sp_ImportLicenceVoucherCurrencyTotals` procedures in one transaction before
+  deploying the app on 2026-12-11. All five unfiltered results matched the
+  previous procedures for the rehearsal sample. Installed checks verified the
+  selected method, exact counts, existing currency totals, and report scope.
+- A Voucher rehearsal took 12.6 seconds once. Four filtered retries with and
+  without exact counts took 886–1,027 ms. The installed filtered check took
+  811 ms. These are SQL client timings on the sampled date range.
+- Verified live backend `1.0.0+78daf50` and frontend
+  `/assets/index-DkovbwHK.js` against the build. API health and the report site
+  returned HTTP 200. Three browser checks against the published UI used
+  sample API responses and verified the grid and Excel request filters.
+- Release logs and SQL rollback copies are in
+  `.deploy/oversea-import-method-release/`. Site backups are in
+  `.deploy/pre-oversea-import-method-deploy-20261211-160437/`.
 
 ## `fix/border-import-licence-cancellation-numbers`
 
